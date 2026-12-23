@@ -43,7 +43,3 @@ def parse_nmap_xml(path):
         info.append({"address": ip, "ports": ports})
 
     return info
-
-print(parse_nmap_xml("scans/scan1.xml"))
-
-
