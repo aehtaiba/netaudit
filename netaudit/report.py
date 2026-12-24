@@ -12,7 +12,7 @@ def collect_findings(hosts):
         Returns:
             list: One finding per open port, each a dict with address, port, service, risk, reason and fix.
         """
-    findings = []  # holds one finding per open port
+    findings = []  # Holds one finding per open port
 
     for host in hosts:
 
@@ -30,3 +30,25 @@ def collect_findings(hosts):
             })
 
     return findings
+
+
+def group_by_risk(findings):
+    """Group every ports finding by risk level
+        
+            Args:
+                findings (list): Findings from collect_findings, each a dict with address, port, service, risk, reason and fix.
+        
+            Returns:
+                dict: Maps each risk level (HIGH, MEDIUM, LOW, UNKNOWN) to a list of its findings.
+            """
+
+    by_risk = {"HIGH": [], "MEDIUM": [], "LOW": [], "UNKNOWN": []}  # Holds open ports and groups them by risk level
+    
+    for finding in findings:
+
+        by_risk[finding["risk"]].append(finding)
+
+    return by_risk
+
+
+
