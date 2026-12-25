@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<nmaprun>
+  <host>
+    <status state="up"/>
+    <address addr="10.0.0.5"/>
+    <ports>
+      <port portid="23"><state state="open"/><service name="telnet"/></port>
+      <port portid="22"><state state="open"/><service name="ssh"/></port>
+      <port portid="80"><state state="closed"/><service name="http"/></port>
+    </ports>
+  </host>
+  <host>
+    <status state="down"/>
+    <address addr="10.0.0.9"/>
+  </host>
+</nmaprun>
