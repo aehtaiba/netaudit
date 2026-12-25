@@ -1,8 +1,7 @@
 from netaudit.parser import parse_nmap_xml
 from netaudit.rules import get_risk
-from netaudit.report import collect_findings
-from netaudit.report import group_by_risk
-from netaudit.report import build_report
+from netaudit.report import collect_findings, group_by_risk, build_report
+from netaudit.diff import diff_scans
 import argparse
 
 
@@ -13,6 +12,9 @@ sub = parser.add_subparsers(dest="command", required =True)
 parse_cmd = sub.add_parser("parse", help="Read a saved nmap XML file")
 parse_cmd.add_argument("xml_file")
 parse_cmd.add_argument("--output", help="Save the report to a Markdown file instead of printing it")
+diff_cmd = sub.add_parser("diff", help="Compare two nmap XML scans")
+diff_cmd.add_argument("old_file")
+diff_cmd.add_argument("new_file")
 
 args = parser.parse_args()
 
@@ -38,3 +40,23 @@ if args.command == "parse":
 
                 print(f"    Port: {port['port']:<8}    Service: {port['service']:<12}    Risk: {service_rules['risk']:<10}")
                 print(f"    Reason:    {service_rules['reason']}\n    Fix:       {service_rules['fix']}\n")
+
+# Runs when user uses the diff command
+elif args.command == "diff":
+
+    changes = diff_scans(parse_nmap_xml(args.old_file), parse_nmap_xml(args.new_file))
+
+    print("Newly opened ports:")
+    if not changes["opened"]:
+        print("    None")
+    for address, port, service in changes["opened"]:
+        risk = get_risk(service)["risk"]
+        print(f"    {address} port {port} ({service}) - Risk: {risk}")
+
+    print(f"\nClosed ports:")
+    if not changes["closed"]:
+        print("    None")
+    for address, port, service in changes["closed"]:
+        print(f"    {address} port {port} ({service})")
+
+    
